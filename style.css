@@ -599,3 +599,31 @@ body.settings-open #control-guide,body[data-mode=error] #maps {display:none}
   #control-guide {display:none}
   #panel {padding-bottom:18px}
 }
+
+/* Plans, status surfaces and quick-switch strip */
+#maps a {display:flex;align-items:center;gap:8px;padding:6px 10px;background:#080e1dce}
+#maps canvas {width:44px;height:44px;display:none}
+body[data-mode=menu]:not(.settings-open) #maps canvas {display:block}
+#maps a[aria-current] {box-shadow:inset 0 -2px 0 var(--amber)}
+#maps a:hover {background:#19273d}
+#edition {text-shadow:0 1px 5px black}
+.storm-entry {color:var(--paper);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.storm-entry::before {content:'ϟ';display:grid;place-items:center;background:#ffb646;color:#111827;font:900 1rem/1 sans-serif;width:20px;height:20px;transform:skew(-7deg)}
+.storm-entry:hover {color:#ffb646}
+.clock,.leader,.vitals,.weapon,#board,#notice {background:linear-gradient(110deg,#060b18f5,#122132df)}
+#hud small {color:var(--amber)}
+#belt {position:absolute;display:flex;gap:4px;left:50%;bottom:34px;transform:translateX(-50%);font:700 11px var(--mono)}
+#belt span {display:flex;align-items:center;gap:6px;padding:8px;background:#070f1cd9;border-bottom:2px solid #8797b9;color:#aabacf}
+#belt i {font-style:normal;color:var(--amber)}
+#belt b {font-size:14px}
+#belt[data-active="0"] span:nth-child(1),#belt[data-active="1"] span:nth-child(2),#belt[data-active="2"] span:nth-child(3) {
+  background:#0a172af5;color:white;border-color:var(--amber);transform:translateY(-4px)
+}
+@media(max-width:970px) {
+  #belt {bottom:118px}
+}
+@media(max-width:650px),(max-height:510px) {
+  #belt {display:none}
+  #maps canvas {width:32px;height:32px}
+  #maps a {flex-direction:column;gap:3px;font-size:10px}
+}

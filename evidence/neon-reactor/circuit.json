@@ -1,0 +1,90 @@
+{
+  "environment": {
+    "runtimeSHA256": "2d9d2edb624beb60bc8526ab88de2730dd40b836bfd47662384363990ef447d2",
+    "runtimeMatchesHead": true,
+    "source": "9ddfe8f7c73184f6156afa139d53560fae5a71ff",
+    "engine": "7a3a5a3ec49aed5b7063a05614951e69bb257da6",
+    "browser": "141.0.7390.0",
+    "binarySHA256": "f06ec3478dea3e803728d3a59a92c1eef9d190f5667aec7b7d76dcd29abb1468",
+    "playwright": "1.62.0",
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "glVersion": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+    "dpr": 1,
+    "viewport": [
+      1100,
+      680
+    ],
+    "drawingBuffer": [
+      1100,
+      680
+    ]
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "externalRequests": [],
+    "httpErrors": []
+  },
+  "arenas": {
+    "ion": {
+      "rivals": 3,
+      "replayVerified": true,
+      "ticks": 152,
+      "state": "b19ce2d88c586524bab4f2050ff47381b6a82bfcf85cca9d600fe4089412b81f",
+      "events": "39f3e1038a40e0ad9179f5321f6d8aa0f61bab72946b67a66995b23c5c3285dc",
+      "view": {
+        "drawCalls": 3,
+        "submittedTriangles": 11784,
+        "buffers": 7,
+        "staticTriangles": 10404,
+        "alloy": true,
+        "lines": 2,
+        "width": 1100,
+        "height": 680
+      }
+    },
+    "solar": {
+      "rivals": 1,
+      "replayVerified": true,
+      "ticks": 167,
+      "state": "f2a0b3bcfe76498e8f642f7f1eb833ff12f99c1b83eeeb33d4aa5b1747e65a0e",
+      "events": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "view": {
+        "drawCalls": 3,
+        "submittedTriangles": 12672,
+        "buffers": 7,
+        "staticTriangles": 11172,
+        "alloy": true,
+        "lines": 0,
+        "width": 1100,
+        "height": 680
+      }
+    },
+    "foundry": {
+      "rivals": 2,
+      "replayVerified": true,
+      "ticks": 155,
+      "state": "7ff6e91bb450ef95d64d1fbeb1026f59fa8678cccd422242f70076c9b460de3e",
+      "events": "7bc8c4a619bd5fdb02064e565cc2b4054a2f63a53bd5282442a51b45370c7665",
+      "view": {
+        "drawCalls": 3,
+        "submittedTriangles": 10074,
+        "buffers": 7,
+        "staticTriangles": 8862,
+        "alloy": true,
+        "lines": 0,
+        "width": 1100,
+        "height": 680
+      }
+    }
+  },
+  "offlineSwitches": 11,
+  "retainedGPU": {
+    "buffers": 7,
+    "programs": 1
+  }
+}

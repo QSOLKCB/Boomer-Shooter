@@ -1,0 +1,59 @@
+{
+  "environment": {
+    "runtimeSHA256": "2d9d2edb624beb60bc8526ab88de2730dd40b836bfd47662384363990ef447d2",
+    "runtimeMatchesHead": true,
+    "source": "9ddfe8f7c73184f6156afa139d53560fae5a71ff",
+    "engine": "7a3a5a3ec49aed5b7063a05614951e69bb257da6",
+    "browser": "141.0.7390.0",
+    "binarySHA256": "f06ec3478dea3e803728d3a59a92c1eef9d190f5667aec7b7d76dcd29abb1468",
+    "playwright": "1.62.0",
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "glVersion": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+    "dpr": 1,
+    "viewport": [
+      800,
+      540
+    ],
+    "drawingBuffer": [
+      800,
+      540
+    ]
+  },
+  "disabled": "OES_standard_derivatives",
+  "checks": {
+    "arena": {
+      "alloy": false,
+      "tick": 22,
+      "mode": "playing",
+      "gpu": {
+        "buffers": 7,
+        "programs": 1
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "externalRequests": [],
+        "httpErrors": []
+      }
+    },
+    "storm": {
+      "alloy": false,
+      "tick": 20,
+      "mode": "playing",
+      "gpu": {
+        "buffers": 5,
+        "programs": 1
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "externalRequests": [],
+        "httpErrors": []
+      }
+    }
+  }
+}

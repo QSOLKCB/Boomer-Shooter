@@ -1,0 +1,114 @@
+{
+  "environment": {
+    "runtimeSHA256": "2d9d2edb624beb60bc8526ab88de2730dd40b836bfd47662384363990ef447d2",
+    "runtimeMatchesHead": true,
+    "source": "9ddfe8f7c73184f6156afa139d53560fae5a71ff",
+    "engine": "7a3a5a3ec49aed5b7063a05614951e69bb257da6",
+    "browser": "141.0.7390.0",
+    "binarySHA256": "f06ec3478dea3e803728d3a59a92c1eef9d190f5667aec7b7d76dcd29abb1468",
+    "playwright": "1.62.0",
+    "os": "Linux",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "glVersion": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+    "dpr": 1,
+    "viewport": [
+      960,
+      600
+    ],
+    "drawingBuffer": [
+      960,
+      600
+    ]
+  },
+  "turns": [
+    {
+      "mode": "playing",
+      "tick": 376,
+      "overdrive": true,
+      "coreX": -4.25,
+      "pulseReady": 508,
+      "purged": 3,
+      "hp": 74,
+      "boss": 240,
+      "phase": 2,
+      "pattern": 5,
+      "position": [
+        0,
+        1.0000000000287557e-06,
+        10
+      ],
+      "yaw": 0.215600000000002,
+      "pitch": 0,
+      "live": 0,
+      "checks": 6235,
+      "spawned": 61,
+      "result": null,
+      "verified": false,
+      "raf": true,
+      "meshes": 5,
+      "voices": 0,
+      "disposed": false,
+      "captured": false,
+      "alloy": true,
+      "calls": 3,
+      "heads": 0,
+      "uploadBytes": 0,
+      "hazardUploadMs": 0,
+      "drawSubmitMs": 0
+    },
+    {
+      "mode": "playing",
+      "tick": 770,
+      "overdrive": true,
+      "coreX": 4.25,
+      "pulseReady": 508,
+      "purged": 3,
+      "hp": 66,
+      "boss": 120,
+      "phase": 3,
+      "pattern": 6,
+      "position": [
+        0,
+        1.0000000000287557e-06,
+        10
+      ],
+      "yaw": -0.21559999999999846,
+      "pitch": 0,
+      "live": 0,
+      "checks": 25456,
+      "spawned": 207,
+      "result": null,
+      "verified": false,
+      "raf": true,
+      "meshes": 5,
+      "voices": 0,
+      "disposed": false,
+      "captured": false,
+      "alloy": true,
+      "calls": 3,
+      "heads": 0,
+      "uploadBytes": 0,
+      "hazardUploadMs": 0,
+      "drawSubmitMs": 0
+    }
+  ],
+  "offline": true,
+  "watchVerified": true,
+  "controls": [
+    "keyboard start",
+    "held F",
+    "E pulse",
+    "wheel",
+    "drag aim",
+    "Space"
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "externalRequests": [],
+    "httpErrors": []
+  }
+}

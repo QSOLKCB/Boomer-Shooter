@@ -38,7 +38,7 @@ export class HazardField {
     this.batch=0;
   }
   emit(source,position,delta,half,life) {
-    if(!Number.isInteger(source)||source<0||source>4||!vector(position)||!vector(delta)||
+    if(!Number.isInteger(source)||source<0||source>6||!vector(position)||!vector(delta)||
        !delta.some(v=>v!==0)||!vector(half)||half.some(v=>v<=0)||
        !Number.isInteger(life)||life<1||life>600)throw RangeError('Invalid hazard');
     if(this.batch>=MAX_SPAWNS||this.live.length>=this.capacity){this.rejected++;return false;}

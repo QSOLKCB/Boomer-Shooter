@@ -48,6 +48,7 @@ def play(browser, url, out, exe):
     ready(page)
     meta = environment(page, browser, exe)
     capture(page, out, "reactor-menu")
+    page.locator("#variant").select_option("classic")
     page.locator("#sound").check()
     # A real denied pointer request and an uncaptured keyboard/drag fallback.
     page.evaluate("""() => {document.querySelector('main').requestPointerLock=()=>Promise.reject(Error('probe'));}""")
@@ -193,15 +194,70 @@ def load(browser, url, out, exe):
     ctx.close()
 
 
+def overdrive(browser, url, out, exe):
+    ctx, page, errors = page_for(browser, url+"storm.html", 960, 600)
+    meta = environment(page, browser, exe)
+    assert page.locator("#variant").input_value()=="overdrive"
+    capture(page,out,"storm-menu")
+    page.locator("#scale").select_option(".7")
+    ctx.set_offline(True)
+    keyboard_start(page)
+    page.keyboard.down("f")
+    at(page,"storm.inspect().tick>=84")
+    page.keyboard.press("e")
+    at(page,"storm.inspect().pulseReady>0")
+    page.mouse.move(420,300)
+    page.mouse.wheel(0,120)
+    at(page,"storm.inspect().tick>=130")
+    capture(page,out,"storm-volley")
+    turns=[]
+    for phase,x in [(2,-4.25),(3,4.25)]:
+        at(page,f"storm.inspect().phase==={phase} || storm.inspect().result")
+        state=page.evaluate("storm.inspect()")
+        assert state["coreX"]==x and not state["result"], state
+        # Use the same drag-to-look path as the keyboard fallback. The two
+        # adjacent bank centres are about 98 mouse pixels apart at spawn.
+        page.mouse.move(400,300)
+        page.mouse.down()
+        page.mouse.move(302 if phase==2 else 596,300,steps=2)
+        page.mouse.up()
+        at(page,f"storm.inspect().tick>{state['tick']+75}")
+        turns.append(page.evaluate("storm.inspect()"))
+        if phase==2:
+            at(page,"storm.inspect().pattern===2 && storm.inspect().live>45")
+            capture(page,out,"storm-spiral")
+    for tick in [835,897]:
+        at(page,f"storm.inspect().tick>={tick}")
+        page.keyboard.press("Space")
+    at(page,"storm.inspect().result")
+    page.keyboard.up("f")
+    victory=page.evaluate("storm.receipt()")
+    assert victory["state"]["result"]=="victory" and victory["state"]["purged"]>0, victory
+    assert "Rank" in page.locator("#intro").inner_text()
+    assert page.evaluate("async t=>(await import('./src/storm/encounter.js')).replay(t)", victory)==victory
+    capture(page,out,"storm-victory")
+    page.locator("#variant").select_option("classic")
+    page.locator("#watch").click()
+    at(page,"storm.inspect().verified",180000)
+    assert page.evaluate("storm.receipt()")==victory
+    assert not any(errors.values()),errors
+    dump(out/"overdrive-replay.json",victory)
+    dump(out/"overdrive.json",dict(environment=meta,turns=turns,offline=True,watchVerified=True,
+        controls=["keyboard start","held F","E pulse","wheel","drag aim","Space"],errors=errors))
+    ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--suite", choices=["play","load","all"], default="all")
+    parser.add_argument("--suite", choices=["play","overdrive","load","all"], default="all")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with packaged() as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium, args=FLAGS)
+        if args.suite in ("overdrive","all"):
+            overdrive(browser,url,args.out,args.chromium)
         if args.suite in ("play","all"):
             play(browser,url,args.out,args.chromium)
         if args.suite in ("load","all"):

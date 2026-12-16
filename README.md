@@ -6,11 +6,11 @@ An original, fast, offline-first industrial arena FPS built with [QSOLKCB/VANILL
 
 [**Play the game**](https://qsolkcb.github.io/Boomer-Shooter/) · [Release notes — proposed v0.1.0](RELEASE_NOTES_v0.1.0.md) · [Development roadmap](ROADMAP.md) · [Verification evidence](evidence/bs-002/README.md)
 
-![Ion Cathedral with its central skybridge, launch pad and elevated Haste pickup](evidence/arena-circuit/ion-menu.jpg)
+![Ion Cathedral with its central skybridge, launch pad and elevated Haste pickup](evidence/neon-reactor/ion-menu.jpg)
 
 ## Arena Circuit
 
-Choose a map on the title screen. After loading, you can switch between the three deathmatch maps offline. Selecting another map during a pause ends the current match. Save the replay first if you want to keep it.
+Choose a map on the title screen. The previews show the actual map layout with your starting point in white and launch pads in cyan. After loading, you can switch between the three deathmatch maps offline. Selecting another map during a pause ends the current match. Save the replay first if you want to keep it.
 
 | Arena | Route to try |
 | --- | --- |
@@ -22,9 +22,11 @@ Choose a map on the title screen. After loading, you can switch between the thre
 
 Use **Options → Rivals** for a duel against Kiln, a three-way match with Kiln and Vise, or the full field including Flux. Open **Storm Protocol** separately for the boss encounter.
 
-![Solar Divide during play](evidence/arena-circuit/solar-play.jpg)
+![Solar Divide during play](evidence/neon-reactor/solar-play.jpg)
 
-[Browser captures, match results and verification limits](evidence/arena-circuit/README.md)
+The new lighting pass adds panel seams, rivets, reflected colour and pools of light. It falls back to the original renderer when the browser lacks the required WebGL features. The bottom strip shows the ammunition in each slot and highlights your selection.
+
+[Current browser captures and checks](evidence/neon-reactor/README.md) · [Original Circuit match results](evidence/arena-circuit/README.md)
 
 > Arena Circuit is a BS-003 review build. GitHub Pages follows the deployed main branch. For this build, run the checkout locally using the instructions below.
 
@@ -95,7 +97,7 @@ Node is used for developer verification, **not** as a browser runtime dependency
 
 ```sh
 node --test tests/*.test.mjs
-bun test --timeout 120000 tests/circuit.test.mjs
+bun test --timeout 120000 tests/circuit.test.mjs tests/controls.test.mjs tests/overdrive.test.mjs
 node scripts/circuit-matches.mjs
 node scripts/verify-replay.mjs evidence/bs-001/node-reference-replay.json
 (cd evidence/bs-002 && sha256sum -c SHA256SUMS)
@@ -112,6 +114,8 @@ For **actual Chromium interaction and replay evidence**, install Python Playwrig
 
 ```sh
 python3 scripts/browser.py --chromium /path/to/chromium --suite circuit --out /tmp/circuit-evidence
+python3 scripts/storm_browser.py --chromium /path/to/chromium --suite overdrive --out /tmp/overdrive-evidence
+python3 scripts/storm_browser.py --chromium /path/to/chromium --suite play --out /tmp/classic-evidence
 python3 scripts/browser.py --chromium /path/to/chromium --suite interactions --out /tmp/foundry-evidence
 ```
 
@@ -125,9 +129,17 @@ Those numbers describe **that measured hosted run only**. They are *not* native 
 
 The recorded BS-002 execution passed **28 consumer tests** on Node 24.22.3, verified browser replay in the producing Chromium environment, and exercised repeated match teardown. Manual mouse-feel/audio assessment, native GPU testing, other browser families and an eight-bot stress ladder remain open.
 
-## Storm Protocol — Cathedral Engine boss encounter
+## Storm Protocol — Overdrive
 
-Choose **Storm Protocol · Boss encounter** from the Deathmatch menu, or open `storm.html` on the same local HTTP server. Break the illuminated square core below the turbine. The core changes colour as the machine enters its second and third phases. The operator has 100 HP and the reactor clock runs for five minutes.
+Choose **Storm Protocol · Bullet hell** from the arena menu, or open `storm.html` on the same local HTTP server.
+
+![The Cathedral Engine with three reactor banks](evidence/neon-reactor/storm-menu.jpg)
+
+**Overdrive** starts with the centre core. Break it, turn left during the one-second changeover, then switch to the right for the final bank. Each core has 120 HP. Breaking a bank clears the court and restores up to 10 HP. You start with 100 HP and have five minutes.
+
+Watch the overhead display for incoming rows and openings. The gold bar marks the active core. Press **E** to clear hazards within the five-metre ring around you. The pulse takes seven seconds to recharge. **Q** and right click also trigger it. Release and press again for the next pulse.
+
+**Classic** keeps the original 240 HP central target and five attacks. Select it before starting a run. The two variants store separate best victory times locally.
 
 | Attack | How to read it |
 | --- | --- |
@@ -136,10 +148,18 @@ Choose **Storm Protocol · Boss encounter** from the Deathmatch menu, or open `s
 | Rotating spiral | Follow an opening between the rotating violet streams. |
 | Split gate | Floor strips mark the opening in the next amber curtain. The second row shifts the opening. |
 | Forge sweep | Jump the low cyan wall as it approaches. |
+| Cross current · Overdrive | Watch both sides for alternating pink fans. Strafe into a gap before the next fan crosses. |
+| Twin surge · Overdrive | Jump the first green wall, land and watch for the second jump cue. |
+
+![A spiral volley seen from the left core with the live overhead view](evidence/neon-reactor/storm-spiral.jpg)
 
 Use WASD / Shift to move, mouse or arrows to aim, Space to jump and left click or F to fire the Arc Driver. R reloads early. Holding fire on an empty magazine reloads automatically. P or Escape pauses. Mouse entry waits for capture. **Play without capture** enables drag or arrow-key aiming and F to fire. Reactor audio is opt-in.
 
-After victory or defeat, choose **Watch replay** for an immediate re-run of the accepted commands, **Save replay** for the versioned JSON, or **Restart encounter**. Deathmatch has its own launch, controls and replay format.
+After victory or defeat, choose **Watch replay** for an immediate re-run of the accepted commands, **Save replay** for the versioned JSON, or **Restart encounter**. The replay selects its original encounter even if you switch the menu setting. Classic uses v1 and Overdrive uses v2. Verify in the same runtime that recorded the run. Victory rank counts damaging hits. A clean run earns S, one to three hits earn A, four or five earn B and six or more earn C.
+
+[Overdrive playthrough and replay](evidence/neon-reactor/README.md)
+
+### Original encounter records
 
 [Design](docs/BULLET_HELL_001.md) · [Numerical verification](evidence/bh-001a/README.md) · [Browser screenshots, replays and performance samples](evidence/bh-001b/README.md) · [VANILLAJS #151 packing comparison](evidence/render-packing-001/README.md)
 

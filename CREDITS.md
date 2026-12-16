@@ -6,6 +6,7 @@ QSOL-IMC • BS-001. The project distributes its first-party game under Apache-2
 | --- | --- | --- |
 | `content/ion.json`, `content/solar.json`, `src/view/monument.js` | Original arena designs, architecture, sky, pads and animated markers built in this repository | Repository LICENSE |
 | `content/foundry.json` | Original QSOL-IMC arena layout, tuning, machine identities and supply placements authored for this project | Repository LICENSE |
+| `src/view/alloy.js`, `src/view/charts.js`, `src/storm/instruments.js` | Procedural surface shading, local lighting, map previews and live reactor radar developed for this game | Repository LICENSE |
 | `src/view/steelworks.js` | Original stencil lettering, casting wheels, furnace banks, grilles, stairs, floor inlays and crane skyline built from procedural geometry | Repository LICENSE |
 | `src/view/models.js`, `src/view/scene.js` | Original machine silhouettes, weapon models, pickup shapes and event-driven effects authored in source | Repository LICENSE |
 | `src/view/audio.js` | Original arrays of short noise, triangle, saw and square-wave events synthesized locally with VANILLAJS audio2d | Repository LICENSE |
