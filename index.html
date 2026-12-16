@@ -25,7 +25,7 @@
         </nav>
         <div id="results" hidden></div>
         <div class="buttons"><button id="action" class="primary" disabled>Loading arena</button><button id="options" aria-expanded="false">Options</button><button id="new" hidden>New match</button></div>
-        <a class="storm-entry" href="./storm.html">Storm Protocol · Boss encounter →</a>
+        <a class="storm-entry" href="./storm.html">Storm Protocol · Bullet hell →</a>
         <div id="settings" hidden>
           <label>Movement <select id="movement"><option value="arena">Arena · auto-hop</option><option value="arcade">Arcade</option><option value="classic">Classic</option></select></label>
           <label>Rivals <select id="rivals"><option value="3">3 · Free-for-all</option><option value="2">2 · Three-way</option><option value="1">1 · Duel</option></select></label>
@@ -56,6 +56,11 @@
       <div id="medal"></div><div id="notice" role="status"></div>
       <div class="vitals"><div><small>HEALTH</small><b id="hp">100</b></div><div><small>ARMOUR</small><b id="ap">25</b></div><div><small>FRAGS</small><b id="frags">0</b></div></div>
       <div class="weapon"><small id="weapon-name">RIVET RIFLE</small><b id="ammo">06</b><span id="reserve"> / 36</span><div id="weapon-state"></div></div>
+      <div id="belt" aria-label="Loadout">
+        <span><i>1</i> RIVET <b id="count0"></b></span>
+        <span><i>2</i> ARC <b id="count1"></b></span>
+        <span><i>3</i> SLAG <b id="count2"></b></span>
+      </div>
       <div id="capture-hint">Click arena to capture mouse · F fires · Esc pauses</div>
       <div id="board" hidden></div>
     </section>

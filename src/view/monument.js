@@ -60,6 +60,14 @@ export function monument(arena) {
       box([px,y+.06,pz],[.35,h*.37,.35],trim);
     }
     for(let j=1;j<h-.4;j++) rim(y-h/2+j,.055,dark);
+    // Recessed illuminated diamonds on tall load-bearing columns.
+    if(h>=3.5)for(const side of [-1,1]) {
+      for(const axis of [0,2]){
+        const pt=(u,v,depth)=>axis===0?[x+u,y+v,z+side*(d/2+depth)]:[x+side*(w/2+depth),y+v,z+u];
+        const diamond=(r,f,c)=>face(out,pt(-r,0,f),pt(0,-1.6*r,f),pt(r,0,f),pt(0,1.6*r,f),c);
+        diamond(.64,.025,dark);diamond(.54,.029,trim);diamond(.445,.033,dark);diamond(.19,.037,glow);
+      }
+    }
   }
   for(const s of pack.solids.filter(s=>s.id.startsWith('ramp-'))) {
     const [x,,z]=s.center;
@@ -89,6 +97,15 @@ export function monument(arena) {
       for(let j=0;j<(sun?10:3);j++) strip(4.8+j*(sun?.57:1.18),4.9+j*(sun?.57:1.18),2.3,.065,dark);
       panel(a,0,a+.22,12,.07,dark);
       panel(a+.04,1,a+.12,11,.075,steel);
+      if(k===1||k===4){
+        const flag=(l,b)=>point(u+l,b,.085);
+        face(out,flag(-1.48,5.4),flag(1.48,5.4),flag(1.48,12),flag(-1.48,12),dark,palette.accent);
+        for(let j=0;j<3;j++)for(const s of [-1,1]){
+          const v=6.3+j*1.22;
+          face(out,point(u,v,.093),point(u+s*1.15,v+1.1,.093),point(u+s*1.15,v+1.44,.093),point(u,v+.34,.093),j===2?glow:trim);
+        }
+        strip(11.5,11.65,1.46,.094,glow);
+      }
       const h=14+((side*7+k*13)%9);
       box(point(u,h/2,-3.4),[2.7,h,2.7],palette.wall);
       box(point(u,h/2,-2.08),[.23,h,.23],trim);
@@ -101,6 +118,13 @@ export function monument(arena) {
     }
     // Luminous horizon, fading to the local sky colour above the spires.
     panel(-half-44,6,half+44,60,-44,sun?[1.9,1.12,.35]:[.86,.34,1.3],sun?[.94,.41,.2]:[.075,.052,.17]);
+  }
+  // Deterministic lights in the sky, outside the collision enclosure.
+  for(let j=0;j<176;j++){
+    const angle=j*2.39996, x=55*Math.cos(angle), z=55*Math.sin(angle), y=16+(j*97%41);
+    const width=j%9?.057:.14;
+    const p=(a,b)=>[x+a*Math.sin(angle),y+b,z-a*Math.cos(angle)];
+    face(out,p(-width,0),p(0,width*1.5),p(width,0),p(0,-width*1.5),j%3?white:glow);
   }
   const edge=half+44;
   face(out,[-edge,60,-edge],[edge,60,-edge],[edge,60,edge],[-edge,60,edge],

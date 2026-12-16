@@ -1,4 +1,4 @@
-export const PATTERNS=['Clockwork fan','Concentric rings','Rotating spiral','Split gate','Forge sweep'];
+export const PATTERNS=['Clockwork fan','Concentric rings','Rotating spiral','Split gate','Forge sweep','Cross current','Twin surge'];
 export const CHARGE=36;
 const TAU=2*Math.PI;
 const muzzle=[0,.98,-8.5];
@@ -43,8 +43,30 @@ export function emitPattern(field,plan,age) {
     case 4:
       if(t===0)field.emit(kind,[0,.25,-8.5],[0,0,.24+.02*phase],[12,.25,.18],96);
       break;
+    case 5:
+      // Two side emitters send staggered fans across the court.
+      if(t===0 || t===24 || t===48) {
+        const side=(t===24?-1:1)*(plan.lane<0?-1:1);
+        for(let i=0;i<=10;i++){
+          const a=.12+i*.084;
+          field.emit(kind,[side*10,.96,-8.5],[-side*Math.sin(a)*.28,0,Math.cos(a)*.28],head,115);
+        }
+      }
+      break;
+    case 6:
+      // Two clear jump windows, separated by more than one full jump.
+      if(t===0 || t===62) field.emit(kind,[0,.24,-8.5],[0,0,.28],[12,.24,.16],90);
+      break;
   }
 }
 export function gateLane(plan,t) {
   return t<30?plan.lane:plan.lane+(plan.lane>0?-2:2);
+}
+
+// Each bank starts with a different rhythm. The target is sampled only at the cue.
+const sequences=[[0,3,1,4,2,5],[5,2,4,3,0,1],[6,5,3,2,1,0]];
+export function bankPlan(round,phase,seed,target) {
+  const plan=patternAt(round,phase,seed,target);
+  const order=sequences[phase-1];
+  return {...plan,kind:order[round%order.length],duration:136-6*phase};
 }

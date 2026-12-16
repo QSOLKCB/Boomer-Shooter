@@ -56,16 +56,29 @@ export function viewGun(type) {
     for(let i=0;i<4;i++)box(.32,-.24,-.58-i*.088,.264,.23,.024,i===2?c:dark);
     box(.32,-.098,-.95,.026,.049,.028,light);
   }
+  // Recessed illuminated side panel and machine-specific casing ribs.
+  box(.212,-.26,-.48,.012,.085,.27,dark);
+  for(let i=0;i<4;i++)box(.204,-.26,-.395-i*.054,.01,.046,.032,i===3?light:c);
+  for(const side of [-1,1]) {
+    box(.32+.084*side,-.178,-.52,.012,.012,.17,c);
+    box(.32+.084*side,-.169,-.43,.016,.014,.012,light);
+  }
   // Gloved support and trigger grips.
   box(.39,-.366,-.35,.15,.11,.18,[.32,.23,.16]);
   box(.232,-.32,-.72,.13,.095,.17,[.36,.26,.17]);
   return vertices;
 }
 
-export function place(out,model,p,yaw=0,bob=0) {
+export function place(out,model,p,yaw=0,bob=0,stride=0) {
   const s=Math.sin(yaw),c=Math.cos(yaw);
   for(let i=0;i<model.length;i+=6) {
-    const x=model[i],z=model[i+2];
-    out.push(p[0]+x*c+z*s,p[1]+model[i+1]+bob,p[2]+z*c-x*s,model[i+3],model[i+4],model[i+5]);
+    const x=model[i];
+    let y=model[i+1],z=model[i+2];
+    if(stride && y<.70) {
+      const a=stride*Math.sign(x),dy=y-.7;
+      y=.7+dy*Math.cos(a)-z*Math.sin(a);
+      z=dy*Math.sin(a)+z*Math.cos(a);
+    }
+    out.push(p[0]+x*c+z*s,p[1]+y+bob,p[2]+z*c-x*s,model[i+3],model[i+4],model[i+5]);
   }
 }

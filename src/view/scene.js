@@ -1,3 +1,4 @@
+import {alloy} from './alloy.js';
 import {Renderer,boxVertices} from '../../vendor/vanillajs/modules/render-webgl/index.js';
 import {mix,perspective,multiplyMatrices,viewMatrix,quatMultiply,rotate} from '../../vendor/vanillajs/modules/math/index.js';
 import {characterView} from '../../vendor/vanillajs/modules/character/index.js';
@@ -44,8 +45,11 @@ function orientation(yaw,pitch) {
 export class Scene {
   constructor(canvas,arena) {
     this.r=new Renderer(canvas);
+    this.surface=alloy(this.r);
     this.circuit=arena.jets.length>0;
     const sky=arena.pack.manifest.id==='solar-divide'?[.94,.41,.2]:[.075,.052,.17];
+    this.primary=arena.pack.manifest.id==='solar-divide'?[1,.4,.07]:this.circuit?[.06,.67,.95]:[.97,.45,.12];
+    this.secondary=this.circuit && this.primary[0]<.5?[.58,.19,.98]:[.22,.49,.65];
     this.r.gl.clearColor(...(this.circuit?sky:[.16,.19,.19]),1);
     this.structure=this.r.mesh(this.circuit?monument(arena):steelworks(arena));
     this.dynamic=this.r.mesh([]); this.lines=this.r.mesh([],'lines');
@@ -108,12 +112,15 @@ export class Scene {
     const forward=rotate(camera,[0,0,-1]);
     const feel=player.feel.presentation();
     r.begin(eye,camera,{fog:.014,fov:feel.fov,resolution});
+    const [first,second]=match.arena.jets;
+    this.surface?.begin(eye,dt,this.primary,this.secondary,first?.position??[0,0,2],second?.position??[-15,0,-9]);
     if(this.circuit) beacons(world,match.arena,dt);
     else castingWheels(world,match.arena.pack.settings.size/2,dt,true);
     for(const bot of match.units.slice(1)) {
       const a=match.actor(bot.id); if (!a.health) continue;
       const p=position(a), motion=Math.hypot(bot.body.velocity[0],bot.body.velocity[2]);
-      place(world,this.models[bot.index],p,bot.body.yaw,Math.sin(dt*.22+bot.index)*Math.min(motion/5,1)*.022);
+      const stride=Math.sin(dt*.22+bot.index)*Math.min(motion/5,1);
+      place(world,this.models[bot.index],p,bot.body.yaw,Math.abs(stride)*.03,stride*.51);
       if(bot.hasteUntil>tick) for(const side of [-1,1])
         boxVertices([p[0]+side*.26,p[1]+1.45,p[2]],[.105,.22,.105],glow.haste,world);
       const b=bot.brain, until=Math.max(b.ready,b.nextShot)-tick;
@@ -161,7 +168,7 @@ export class Scene {
     r.update(this.dynamic,world); r.update(this.lines,lines);
     let calls=0, triangles=0;
     const draw=mesh=>{if(mesh.count){r.draw(mesh);calls++;if(mesh.mode===gl.TRIANGLES)triangles+=mesh.count/3;}};
-    draw(this.structure); draw(this.dynamic); draw(this.lines);
+    draw(this.structure); this.surface?.actors(); draw(this.dynamic); draw(this.lines);
     if(mode!=='menu' && current.health>0) {
       // Weapon occupies its own depth layer; its kick never rotates the aim ray.
       const motion=Math.min(1,Math.hypot(...player.body.velocity)/8);
@@ -173,10 +180,10 @@ export class Scene {
       const offset=[sightX*focus+Math.sin(dt*.19)*sway*.008,sightY*focus+lower+Math.cos(dt*.38)*sway*.006,-feel.recoil*.9];
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(r.vp,false,multiplyMatrices(perspective(1.14,gl.drawingBufferWidth/gl.drawingBufferHeight,.04,12),viewMatrix(offset,[0,0,0,1])));
-      gl.uniform1f(r.fog,0); draw(this.guns[feel.selected]);
+      gl.uniform1f(r.fog,0); this.surface?.hand(feel.flash>0?1:0); draw(this.guns[feel.selected]);
       if(feel.flash>0) draw(this.flashMesh);
     }
-    Object.assign(this.stats,{drawCalls:calls,submittedTriangles:triangles,lines:lines.length/12,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight});
+    Object.assign(this.stats,{alloy:!!this.surface,drawCalls:calls,submittedTriangles:triangles,lines:lines.length/12,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight});
   }
   dispose() {this.r.dispose();this.reset();this.stats.buffers=0;}
 }

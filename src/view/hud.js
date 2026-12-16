@@ -23,6 +23,10 @@ export function scoreTable(target,actors) {
 }
 export function updateHUD(m,locked,scene) {
   const a=m.actor('player'), f=m.units[0].feel.presentation(), timer=m.loadout('player').timers[f.selected];
+  const belt=el('belt');
+  belt.hidden=!a.health;
+  if(belt.dataset.active!==String(f.selected))belt.dataset.active=String(f.selected);
+  for(const [i,t] of m.loadout('player').timers.entries())put('count'+i,t.reloadRemaining>0?'…':t.ammo);
   const [vx,,vz]=m.units[0].body.velocity;
   const haste=Math.ceil((m.units[0].hasteUntil-m.tick)/60);
   put('velocity',a.health?Math.round(Math.hypot(vx,vz))+' m/s'+(haste>0?' · HASTE '+haste+'s':''):'');

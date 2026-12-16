@@ -1,3 +1,4 @@
+import {charts} from './view/charts.js';
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
 import {DEFAULT_SEED,LABELS} from './sim/arena.js';
 import {MatchSlot,STEP} from './sim/match.js';
@@ -231,5 +232,6 @@ export function start(maps,key) {
       captured:input.locked,rafPending:!!raf,disposed,profiles:match.units.slice(1).map(u=>[u.id,u.brain.mode,u.brain.target])}),
     metrics:()=>metrics.export(),replay:()=>receipt(match,arenaText)
   });
+  charts(maps);
   lobby();
 }
