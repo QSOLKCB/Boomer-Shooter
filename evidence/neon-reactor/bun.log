@@ -1,0 +1,27 @@
+bun test v1.3.5 (1e86cebd)
+
+tests/overdrive.test.mjs:
+(pass) holding fire at spawn only breaks the centre bank and the vent clears incoming hazards [185.87ms]
+(pass) pulse tests the near face of each hazard, respects cooldown and requires a fresh press [49.03ms]
+(pass) jump warning follows both live sweeps even when the next pattern is charging [0.85ms]
+(pass) all seven attacks fit the field and per-tick limits without relying on collisions [140.90ms]
+(pass) tracking alone loses, jumping wins, and a well-timed pulse saves health [1116.28ms]
+
+tests/circuit.test.mjs:
+(pass) ion | ground routes connect all starts and jets, solid decks stop rays [58.26ms]
+(pass) ion | both pads land on their own decks and grant a timed boost [366.01ms]
+(pass) ion | rival launches, real CPU frags, bounded actors and independent replay [3579.31ms]
+(pass) solar | ground routes connect all starts and jets, solid decks stop rays [46.19ms]
+(pass) solar | both pads land on their own decks and grant a timed boost [231.06ms]
+(pass) solar | rival launches, real CPU frags, bounded actors and independent replay [2628.94ms]
+(pass) Duel and three-way matches, held hop, air steering and v3 render parity [374.52ms]
+(pass) Invalid jets, legacy tuning and roster replacements are atomic [27.80ms]
+(pass) Arena reloads a dry magazine and binds the exact local map and roster [1070.10ms]
+(pass) Solar rivals leave cover long enough to contest the floor again [3573.12ms]
+
+tests/controls.test.mjs:
+(pass) Storm drains wheel input without a slot and deathmatch still cycles both ways [3.09ms]
+
+ 16 pass
+ 0 fail
+Ran 16 tests across 3 files. [13.74s]
