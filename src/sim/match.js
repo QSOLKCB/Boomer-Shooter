@@ -8,6 +8,7 @@ import {checkCommand,appendRun,NEUTRAL,FLAG,ANGLE} from './command.js';
 
 export const STEP=1/60;
 const MOVEMENT={
+  arena:{walkSpeed:12,sprintSpeed:14,groundAcceleration:127,airAcceleration:0,jumpSpeed:8.65},
   classic:{walkSpeed:8.5,sprintSpeed:11.5,groundAcceleration:74,airAcceleration:21,jumpSpeed:7.65},
   arcade:{walkSpeed:9.6,sprintSpeed:12.8,groundAcceleration:104,airAcceleration:34,jumpSpeed:8.1}
 };
@@ -20,7 +21,7 @@ export function matchEnd(actors,tick,limit,duration) {
 function equip(unit, match, position) {
   const seed=(match.seed+(unit.index+2)*997+unit.life*5813)>>>0;
   unit.body=createCharacter({position,yaw:Math.atan2(position[0],position[2])});
-  unit.jumpTicks=0;
+  unit.jumpTicks=0; unit.flying=false; unit.hasteUntil=0;
   unit.feel=new WeaponFeel({format:WEAPON_FEEL_FORMAT,version:1,seed,profiles:match.weapons.map(w=>({
     id:w.id,label:LABELS[w.id]??w.id,weapon:w,
     view:{hipFov:1.26,adsFov:1.0,adsSeconds:.12,sensitivity:1,adsSensitivity:1,recoilReturn:.09,flashSeconds:.085,effects:true},
@@ -30,20 +31,38 @@ function equip(unit, match, position) {
   if (unit.profile) unit.brain=createBrain(unit.index,seed);
 }
 
+// Accelerate only along the requested heading in the air. Perpendicular
+// momentum survives a turn. The normal character sweep still resolves walls.
+function steer(body,intent,motor) {
+  if (body.grounded) return;
+  const [x,z]=intent.move, length=Math.hypot(x,z);
+  if (!length) return;
+  const c=Math.cos(body.yaw), s=Math.sin(body.yaw);
+  const dx=(x*c+z*s)/length, dz=(z*c-x*s)/length, v=body.velocity;
+  const wish=Math.min(1,length)*(intent.sprint?motor.sprintSpeed:motor.walkSpeed);
+  const add=Math.min(38*STEP,Math.max(0,wish-v[0]*dx-v[2]*dz));
+  v[0]+=dx*add; v[2]+=dz*add;
+  const cap=Math.max(1,Math.hypot(v[0],v[2])/18);
+  v[0]/=cap; v[2]/=cap;
+}
+
 export class Match {
   constructor(arena, {seed=DEFAULT_SEED,limit=arena.pack.settings.rules.scoreLimit,duration=arena.pack.settings.rules.durationTicks,
-    rulesVersion=2,movement=rulesVersion===1?'classic':'arcade',difficulty='normal'}={}) {
+    rivals=3,rulesVersion=arena.jets.length?3:2,movement=rulesVersion===1?'classic':rulesVersion===3?'arena':'arcade',difficulty='normal'}={}) {
     this.seed=fpsNumber(seed,0,0xffffffff,true); this.limit=fpsNumber(limit,1,50,true);
     this.duration=fpsNumber(duration,600,36000,true); this.arena=arena;
     this.weapons=arena.pack.arsenal.weapons;
-    if (![1,2].includes(rulesVersion) || typeof movement!=='string' || !Object.hasOwn(MOVEMENT,movement) ||
+    if (![1,2,3].includes(rulesVersion) || (rulesVersion<3 && (arena.jets.length || movement==='arena')) || typeof movement!=='string' || !Object.hasOwn(MOVEMENT,movement) ||
       !['easy','normal','hard'].includes(difficulty) || (rulesVersion===1 && (movement!=='classic'||difficulty!=='normal')))
       throw new RangeError('Unknown match tuning');
+    this.rivals=fpsNumber(rivals,rulesVersion===3?1:3,3,true);
     this.rulesVersion=rulesVersion; this.movement=movement; this.difficulty=difficulty;
     this.skill=arena.pack.settings.difficulty[difficulty];
     this.motor=characterConfig(MOVEMENT[movement]);
+    this.hasteMotor=characterConfig({...this.motor,walkSpeed:this.motor.walkSpeed*1.25,sprintSpeed:this.motor.sprintSpeed*1.25});
+    this.flightMotor=characterConfig({...this.motor,airAcceleration:2.2});
     const rules=arena.pack.settings.rules;
-    this.units=[{id:'player',index:-1,profile:null,life:0},...arena.pack.bots.types.map((profile,index)=>({id:profile.id,profile,index,life:0}))];
+    this.units=[{id:'player',index:-1,profile:null,life:0},...arena.pack.bots.types.slice(0,this.rivals).map((profile,index)=>({id:profile.id,profile,index,life:0}))];
     const actors=this.units.map((u,i)=>{
       const position=arena.starts[i]; equip(u,this,position);
       return {id:u.id,team:i,position,health:u.profile?.health??rules.playerHealth,armour:u.profile?.armour??rules.playerArmour};
@@ -91,18 +110,33 @@ export class Match {
           press:!!(flags&FLAG.press),held:!!(flags&FLAG.held),reload:!!(flags&FLAG.reload)};
       }
       if (intent.slot>=0) feel.select(intent.slot);
-      if (this.rulesVersion===2) feel.setADS(!!intent.focus);
+      if (this.rulesVersion>=2) feel.setADS(!!intent.focus);
       const aim=feel.aim(); u.body.yaw=aim.yaw; u.body.pitch=aim.pitch;
-      if (this.movement==='arcade') {
+      if (this.movement!=='classic') {
         if (intent.jump) u.jumpTicks=6;
         intent.jump=u.jumpTicks>0;
       }
-      const motion=stepCharacter(u.body,intent,STEP,this.motor,this.arena.boxes);
+      const motor=u.hasteUntil>this.tick?this.hasteMotor:this.motor;
+      if (this.movement==='arena' && !u.flying) steer(u.body,intent,motor);
+      const motion=stepCharacter(u.body,intent,STEP,u.flying?this.flightMotor:motor,this.arena.boxes);
+      if (motion.grounded) {
+        u.flying=false;
+        const [x,y,z]=u.body.position;
+        const jet=this.arena.jets.find(j=>y<.02 && Math.hypot(x-j.position[0],z-j.position[2])<=1.25);
+        if (jet) {
+          // Discrete 60 Hz gravity takes 11.183 m off a one-second arc.
+          u.body.velocity=[jet.landing[0]-x,14.7,jet.landing[2]-z];
+          u.body.grounded=false;
+          u.flying=true;
+          events.push({type:'launch',tick:this.tick+1,actor:u.id});
+        }
+      }
       u.jumpTicks=motion.jumped?0:Math.max(0,u.jumpTicks-1);
       const origin=characterView(u.body).position;
       poses.push({id:u.id,position:u.body.position,height:u.body.halfExtents[1]*2});
       if (intent.press) feel.trigger();
       const {id,...timer}=this.loadout(u.id).timers.find(t=>t.id===feel.profile().id);
+      if (this.movement==='arena' && !timer.ammo && timer.reserve>0) intent.reload=true;
       const shot=feel.step({actor:u.id,origin,timer,held:intent.held,reload:intent.reload});
       // Quaternion rotation can exceed a unit component by one ULP on cardinal axes.
       // Preserve the ray; Combat3D checks components before normalizing its length.
@@ -135,8 +169,16 @@ export class Match {
       if (pad.ready>this.tick) continue;
       for (const a of this.state.actors) {
         if (!a.health || Math.hypot(...a.position.map((v,i)=>v-pad.position[i]))>1.12) continue;
+        if (pad.kind==='haste') {
+          const unit=this.units.find(u=>u.id===a.id);
+          if (unit.hasteUntil>this.tick) continue;
+          unit.hasteUntil=this.tick+pad.amount*60;
+          pad.ready=this.tick+1800;
+          events.push({type:'pickup',tick:this.tick,actor:a.id,pad:pad.id,kind:pad.kind,amount:pad.amount});
+          changed=true; break;
+        }
         let supply=pad.amount;
-        if (pad.kind==='ammo' && this.rulesVersion===2) {
+        if (pad.kind==='ammo' && this.rulesVersion>=2) {
           // Combat3D tops up every reserve. Only claim for an actual spent reserve.
           const missing=Math.max(...this.loadout(a.id).timers.map((t,i)=>this.weapons[i].reserve-t.reserve));
           supply=Math.min(Math.ceil(supply/2),missing);
@@ -156,7 +198,8 @@ export class Match {
   }
   canonical() {
     return {tick:this.tick,state:this.state,result:this.result,pickups:this.pickups.map(p=>[p.id,p.ready]),work:this.work,
-      ...(this.rulesVersion===2?{rulesVersion:2,movement:this.movement,difficulty:this.difficulty,jumpTicks:this.units.map(u=>u.jumpTicks)}:{}),
+      ...(this.rulesVersion>=2?{rulesVersion:this.rulesVersion,movement:this.movement,difficulty:this.difficulty,jumpTicks:this.units.map(u=>u.jumpTicks)}:{}),
+      ...(this.rulesVersion===3?{rivals:this.rivals,flying:this.units.map(u=>u.flying),haste:this.units.map(u=>u.hasteUntil)}:{}),
       units:this.units.map(u=>({id:u.id,life:u.life,body:u.body,feel:u.feel.presentation(),aim:u.feel.aim(),brain:u.brain?{...u.brain,random:undefined}:null}))};
   }
 }

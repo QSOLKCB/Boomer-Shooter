@@ -11,7 +11,8 @@ export async function sha(text) {
 export async function receipt(match,arenaText) {
   // Snapshot synchronously, including the accepted tape, before any async hashing.
   const snapshot=JSON.stringify(match.canonical()), events=match.eventRows.join('\n'), runs=structuredClone(match.tape);
-  const tuning=match.rulesVersion===2 ? {movement:match.movement,difficulty:match.difficulty} : {};
+  const tuning=match.rulesVersion>=2 ? {movement:match.movement,difficulty:match.difficulty} : {};
+  if(match.rulesVersion===3) tuning.rivals=match.rivals;
   const result={format:'foundry-pit.replay.'+match.rulesVersion,engine:ENGINE,seed:match.seed,limit:match.limit,duration:match.duration,ticks:match.tick,runs,...tuning};
   const [arena,state,history]=await Promise.all([sha(arenaText),sha(snapshot),sha(events)]);
   return {...result,arena,state,events:history};
@@ -20,12 +21,19 @@ export async function receipt(match,arenaText) {
 export async function verify(text,arenaText,checkpoint) {
   if(typeof text!=='string'||text.length>4000000) throw new RangeError('Replay size');
   const raw=JSON.parse(text);
-  const modern=raw?.format==='foundry-pit.replay.2';
-  const tape=fpsRecord(raw,['format','engine','seed','limit','duration','ticks','runs','arena','state','events',...(modern?['movement','difficulty']:[])]);
+  const version=raw?.format==='foundry-pit.replay.3'?3:raw?.format==='foundry-pit.replay.2'?2:1;
+  const modern=version>=2;
+  const tape=fpsRecord(raw,['format','engine','seed','limit','duration','ticks','runs','arena','state','events',...(modern?['movement','difficulty']:[]),...(version===3?['rivals']:[])]);
   if (![tape.arena,tape.state,tape.events].every(value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value)))
     throw new TypeError('Expected SHA-256 replay digests');
+  if(arenaText instanceof Map) {
+    const choices=arenaText;
+    arenaText=null;
+    for(const text of choices.values()) if(await sha(text)===tape.arena) {arenaText=text;break;}
+    if(!arenaText)throw new Error('Unknown arena hash');
+  }
   if((!modern&&tape.format!=='foundry-pit.replay.1')||tape.engine!==ENGINE||tape.arena!==await sha(arenaText)) throw new Error('Replay source mismatch');
-  const m=new Match(readArena(arenaText),{...tape,rulesVersion:modern?2:1});
+  const m=new Match(readArena(arenaText),{...tape,rulesVersion:version});
   if(!Number.isInteger(tape.ticks)||tape.ticks<0||tape.ticks>m.duration||!Array.isArray(tape.runs)||tape.runs.length>tape.ticks) throw new RangeError('Replay bounds');
   let count=0;
   for(const entry of tape.runs) {

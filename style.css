@@ -580,3 +580,22 @@ body[data-mode=over] h1,body[data-mode=paused] h1,body[data-mode=error] h1 {
 
 .storm-entry{display:inline-block;margin-top:.8rem;color:#ffce80;font:700 .82rem var(--mono)}
 body:not([data-mode="menu"]) .storm-entry{display:none}
+
+/* Circuit navigation remains available on the results and pause screens. */
+#maps {display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+#maps a {font:700 12px var(--mono);text-transform:uppercase;text-decoration:none;
+  color:var(--paper);padding:9px 13px;border:1px solid #8b9bb188;background:#0b101cd4}
+#maps a:hover,#maps a[aria-current] {color:var(--amber);border-color:currentColor}
+body[data-arena=ion] {--amber:#67f5ff}
+body[data-arena=solar] {--amber:#ffd362}
+body[data-arena=ion] #panel {background:linear-gradient(90deg,#06081afc,#0a0922ce 29%,#08062033 67%,transparent)}
+body[data-arena=solar] #panel {background:linear-gradient(90deg,#150e0bfa,#190c09d9 29%,#1e0f0633 67%,transparent)}
+body[data-arena=ion][data-mode=menu] h1 {font-size:clamp(29px,min(8vw,11vh),94px)}
+body.settings-open #control-guide,body[data-mode=error] #maps {display:none}
+#velocity {display:block;color:var(--amber);font:700 12px var(--mono);margin-top:5px}
+#medal {position:absolute;top:25%;width:100%;text-align:center;color:var(--amber);
+  letter-spacing:.14em;font:900 19px var(--mono);text-shadow:0 2px 4px black}
+@media(max-height:750px),(max-width:820px) {
+  #control-guide {display:none}
+  #panel {padding-bottom:18px}
+}

@@ -3,6 +3,7 @@ import {bearing} from './feedback.js';
 
 // Original short PCM scores. Each row is waveform, pitch, offset, duration, level.
 const scores={
+  launch:[['triangle',230,0,.12,6900],['triangle',460,.045,.12,7300],['triangle',920,.105,.16,5400]],
   rivet:[['noise',180,0,.075,9100],['triangle',89,0,.15,10500],['square',670,.019,.038,3700]],
   arc:[['square',220,0,.050,5650],['noise',120,0,.036,6500],['triangle',550,.018,.042,4500]],
   slag:[['saw',74,0,.17,8400],['noise',95,0,.095,7100],['triangle',340,.02,.10,4500]],
@@ -57,6 +58,7 @@ export class Sound {
         const angle=bearing(a,p), pan=angle===null?0:.82*Math.sin(angle+match.units[0].body.yaw);
         this.play(e.type==='shot'?e.weapon:'explosion',.62/(1+.13*distance),pan);
       } else if(e.type==='damage' && e.source==='player' && e.target!=='player') this.play('hit',.40);
+      else if(e.type==='launch'&&e.actor==='player') this.play('launch');
       else if(e.type==='pickup'&&e.actor==='player') this.play('pickup');
       else if(e.type==='reload-start'&&e.actor==='player') this.play('reload');
       else if(e.type==='death'&&e.target==='player') this.play('death');

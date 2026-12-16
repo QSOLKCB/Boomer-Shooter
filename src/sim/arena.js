@@ -1,5 +1,5 @@
 import {validateFPSPack, FPS_PACK_BYTES} from '../../vendor/vanillajs/modules/mod-fps/index.js';
-import {fpsRecord, fpsList, fpsId} from '../../vendor/vanillajs/modules/combat3d/index.js';
+import {fpsRecord, fpsList, fpsId, fpsVector} from '../../vendor/vanillajs/modules/combat3d/index.js';
 import {NavigationGrid} from '../../vendor/vanillajs/modules/navigation/index.js';
 import {raycast} from '../../vendor/vanillajs/modules/collision/index.js';
 
@@ -10,7 +10,10 @@ export const LABELS = {player:'Operator', kiln:'Kiln', vise:'Vise', flux:'Flux',
 export function readArena(text) {
   if (typeof text !== 'string' || text.length > FPS_PACK_BYTES || new TextEncoder().encode(text).length > FPS_PACK_BYTES)
     throw new RangeError('Arena must be a local JSON document within 32 KiB');
-  const {pack: source, armourPads} = fpsRecord(JSON.parse(text), ['pack', 'armourPads']);
+  const data=JSON.parse(text);
+  const fields=['pack','armourPads'];
+  if (data && Object.hasOwn(data,'launchPads')) fields.push('launchPads');
+  const {pack: source, armourPads, launchPads=[]} = fpsRecord(data,fields);
   const pack = validateFPSPack(source);
   if (!/^[\p{L}\p{N}][\p{L}\p{N} .,'’–-]{0,47}$/u.test(pack.settings.title)) throw new TypeError('Plain arena title required');
   const plates = new Set(fpsList(armourPads, 8).map(fpsId));
@@ -19,6 +22,26 @@ export function readArena(text) {
   const ids = pack.bots.types.map(p => p.id);
   if (pack.spawns.bots.length < 3 || ids.length !== 3 || ids.includes('player')) throw new RangeError('Three distinct rival profiles and starts required');
   const pickups = pack.spawns.pickups.map(p => Object.freeze({...p, kind:plates.has(p.id) ? 'armour' : p.kind}));
+  // A destination references an admitted, supported pickup on a 3.5 m deck.
+  const jets=[];
+  for (const pad of fpsList(launchPads,4)) {
+    fpsRecord(pad,['position','landing']);
+    const position=fpsVector(pad.position), [x,y,z]=position;
+    const landing=pickups.find(p=>p.id===fpsId(pad.landing))?.position;
+    if (y!==0 || !landing || landing[1]!==3.5 || Math.hypot(x-landing[0],z-landing[2])>14 ||
+        jets.some(j=>Math.hypot(x-j.position[0],z-j.position[2])<3) ||
+        Math.max(Math.abs(x),Math.abs(z))>pack.settings.size/2-2 ||
+        pack.solids.some(({box:b})=>b.max[1]>0 && b.min[1]<6.5 &&
+          x+1.6>b.min[0] && x-1.6<b.max[0] && z+1.6>b.min[2] && z-1.6<b.max[2]))
+      throw new RangeError('Invalid launch pad');
+    jets.push(Object.freeze({position:Object.freeze(position),landing}));
+  }
+  for(const jet of jets) {
+    const index=pickups.findIndex(p=>p.position===jet.landing);
+    const p=pickups[index];
+    if (!['health','haste'].includes(p.kind) || p.amount>20) throw new RangeError('Invalid haste pickup');
+    pickups[index]=Object.freeze({...p,kind:'haste'});
+  }
   const size = pack.settings.size, blocked = [];
   for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
     const px = x + .5 - size/2, pz = z + .5 - size/2;
@@ -34,7 +57,7 @@ export function readArena(text) {
       if (cell && grid.walkable(cell)) { const [a,b] = grid.cellCenter(cell); cover.push([a,0,b]); }
     }
   }
-  return Object.freeze({pack, grid, cover, pickups:Object.freeze(pickups), boxes:pack.solids.map(s=>s.box), starts:[pack.spawns.player,...pack.spawns.bots]});
+  return Object.freeze({pack, grid, cover, jets:Object.freeze(jets), pickups:Object.freeze(pickups), boxes:pack.solids.map(s=>s.box), starts:[pack.spawns.player,...pack.spawns.bots]});
 }
 
 export function sight(arena, from, to) {

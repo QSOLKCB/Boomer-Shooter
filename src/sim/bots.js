@@ -64,7 +64,15 @@ function decide(match, unit, brain, eye) {
       }
     }
   }
-  if (tick < brain.coverUntil && brain.goal) brain.mode='cover';
+  // Commit to nearby pads for a short run, even with a visible opponent.
+  // A ground-grid route ends at the trigger. The arc is shared with the player.
+  const jet=arena.jets.find(j=>flatDistance(position,j.position)<9 &&
+    (!seen || (tick+brain.index*90)%420<92 || seen.position[1]>2));
+  if (!unit.flying && position[1]<.1 && !endangered && jet) {
+    if (brain.mode!=='launch') brain.routeAt=tick;
+    brain.mode='launch'; brain.goal=jet.position;
+  }
+  else if (tick < brain.coverUntil && brain.goal) brain.mode='cover';
   else if (brain.supply && brain.supply.ready<=tick) { brain.mode='supply';brain.goal=brain.supply.position; }
   else if (seen) { brain.mode='engage'; brain.goal=null; }
   else if (brain.last && tick-brain.seenAt < 110) { brain.mode='hunt'; brain.goal=brain.last; }
@@ -113,6 +121,9 @@ export function botIntent(match, unit, eye) {
       dx=point[0]-p[0]; dz=point[1]-p[2];
       if (!b.target) yaw=Math.atan2(-dx,-dz);
     }
+  }
+  if (match.arena.jets.length && b.mode!=='engage' && !b.path.length && b.goal) {
+    dx=b.goal[0]-p[0]; dz=b.goal[2]-p[2];
   }
   const n=Math.max(1,Math.hypot(dx,dz)), speed=profile.speed/match.motor.walkSpeed;
   const c=Math.cos(yaw), s=Math.sin(yaw);

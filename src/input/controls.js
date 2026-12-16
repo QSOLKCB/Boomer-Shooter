@@ -11,7 +11,12 @@ export function controls(canvas,enabled,mouseEnabled,onLock,unlock,onError) {
   let dragOnly=false, drag=null, dragYaw=0, dragPitch=0;
   const mouse=attachMouseLook(surface,{enabled:()=>!dragOnly&&mouseEnabled(),onLock,onUnlock:unlock,onError,sensitivity:radiansPerPixel});
   const lifetime=new AbortController(), options={signal:lifetime.signal};
-  let cancel=false, rightHeld=false;
+  let cancel=false, rightHeld=false, wheel=0;
+  surface.addEventListener('wheel',event=>{
+    if (!enabled() || !event.deltaY || event.ctrlKey) return;
+    event.preventDefault();
+    wheel=(wheel+Math.sign(event.deltaY))%3;
+  },{...options,passive:false});
   // An explicitly uncaptured mouse can still drag across the edge of the canvas.
   canvas.addEventListener('pointerdown',e=>{
     if(!dragOnly || !enabled() || e.button!==0 || drag)return;
@@ -38,17 +43,17 @@ export function controls(canvas,enabled,mouseEnabled,onLock,unlock,onError) {
     clear(release=true){
       keyboard.clear();mouse.consume();if(release)mouse.release();
       if(drag && canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
-      drag=null;dragYaw=0;dragPitch=0;rightHeld=false;cancel=true;
+      drag=null;dragYaw=0;dragPitch=0;rightHeld=false;wheel=0;cancel=true;
     },
-    sample(sensitivity,inverted){
+    sample(sensitivity,inverted,autoHop,selected){
       const m=mouse.consume(), angle=v=>Math.max(-31415,Math.min(31415,Math.round(v*ANGLE)));
       m.yaw+=dragYaw;m.pitch+=dragPitch;dragYaw=0;dragPitch=0;
       const fire=actions.consume('fire'), jump=actions.consume('jump'), reload=actions.consume('reload');
-      const flags=(jump?FLAG.jump:0)|(actions.value('fire')||m.primary?FLAG.held:0)|(fire||m.pressed?FLAG.press:0)|
+      const flags=(jump||(autoHop&&actions.value('jump'))?FLAG.jump:0)|(actions.value('fire')||m.primary?FLAG.held:0)|(fire||m.pressed?FLAG.press:0)|
         (reload?FLAG.reload:0)|(actions.value('sprint')?FLAG.sprint:0)|(cancel?FLAG.cancel:0)|
         (rightHeld||actions.value('focus')?FLAG.focus:0);
       cancel=false;
-      let slot=-1;
+      let slot=wheel?(selected+wheel+3)%3:-1; wheel=0;
       for(let i=0;i<3;i++) if(actions.consume('slot'+(i+1))) slot=i;
       return [actions.axis('left','right'),actions.axis('forward','backward'),
         angle(m.yaw*sensitivity+actions.axis('yawRight','yawLeft')*.028),

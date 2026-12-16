@@ -1,0 +1,82 @@
+{
+  "armourPads": [],
+  "pack": {
+    "kind": "qsol.vanillajs.mod-pack.v1",
+    "id": "ion-cathedral",
+    "version": "1.0.0",
+    "requires": [],
+    "entries": [
+      {
+        "id": "settings",
+        "kind": "data",
+        "data": {
+          "kind": "qsol.vanillajs.fps-arena.v1",
+          "title": "Ion Cathedral",
+          "size": 40,
+          "palette": {"floor":[0.18,0.22,0.31],"wall":[0.17,0.16,0.29],"accent":[0.39,0.22,0.57],"cover":[0.25,0.31,0.45],"enemy":[1,0.33,0.13]},
+          "rules": {"durationTicks":18000,"scoreLimit":10,"respawnTicks":108,"waveGap":120,"friendlyFire":false,"selfDamage":true,"playerHealth":100,"playerArmour":25},
+          "difficulty": {"easy":{"reaction":42,"error":0.08},"normal":{"reaction":23,"error":0.032},"hard":{"reaction":10,"error":0.015}}
+        }
+      },
+      {
+        "id": "geometry",
+        "kind": "data",
+        "data": {
+          "blocks": [
+            {"id":"choir","x":-8,"y":2.75,"z":-3,"w":16,"d":6,"h":0.75,"color":"accent","material":"stone"},
+            {"id":"east-pulpit","x":8,"y":0,"z":-3,"w":4,"d":6,"h":3.5,"color":"cover","material":"stone"},
+            {"id":"east-organ","x":4.5,"y":0,"z":-10,"w":3,"d":4,"h":6,"color":"accent","material":"stone"},
+            {"id":"east-chapel","x":12,"y":0,"z":11,"w":4,"d":2,"h":2.5,"color":"cover","material":"stone"},
+            {"id":"east-font","x":3.5,"y":0,"z":13,"w":3,"d":2,"h":1.5,"color":"cover","material":"stone"},
+            {"id":"east-spire","x":15,"y":0,"z":-6,"w":2,"d":2,"h":5,"color":"accent","material":"stone"},
+            {"id":"west-pulpit","x":-12,"y":0,"z":-3,"w":4,"d":6,"h":3.5,"color":"cover","material":"stone"},
+            {"id":"west-organ","x":-7.5,"y":0,"z":6,"w":3,"d":4,"h":6,"color":"accent","material":"stone"},
+            {"id":"west-chapel","x":-16,"y":0,"z":-13,"w":4,"d":2,"h":2.5,"color":"cover","material":"stone"},
+            {"id":"west-font","x":-6.5,"y":0,"z":-15,"w":3,"d":2,"h":1.5,"color":"cover","material":"stone"},
+            {"id":"west-spire","x":-17,"y":0,"z":4,"w":2,"d":2,"h":5,"color":"accent","material":"stone"}
+          ],
+          "ramps": [{"id":"east-rise","x":8,"y":0,"z":3,"w":4,"d":8,"h":3.5,"direction":-1,"color":"cover"},{"id":"west-rise","x":-12,"y":0,"z":-11,"w":4,"d":8,"h":3.5,"direction":1,"color":"cover"}]
+        }
+      },
+      {
+        "id": "spawns",
+        "kind": "data",
+        "data": {
+          "player": [0,0,16],
+          "bots": [[0,0,-16],[-13,0,8],[13,0,-8],[17,0,16],[-17,0,-16],[-16,0,0],[16,0,0]],
+          "pickups": [
+            {"id":"font","position":[0,3.5,0],"kind":"health","amount":12},
+            {"id":"east-aid","position":[15,0,-12],"kind":"health","amount":40},
+            {"id":"east-cells","position":[10,3.5,0],"kind":"ammo","amount":24},
+            {"id":"west-aid","position":[-15,0,12],"kind":"health","amount":40},
+            {"id":"west-cells","position":[-10,3.5,0],"kind":"ammo","amount":24}
+          ]
+        }
+      },
+      {
+        "id": "arsenal",
+        "kind": "data",
+        "data": {
+          "weapons": [
+            {"id":"rivet","archetype":"precision","damage":68,"headMultiplier":2.2,"range":72,"falloff":0.87,"spread":0.001,"recoil":0.078,"interval":0.46,"reload":1.05,"magazine":6,"reserve":36,"speed":28,"radius":0,"penetration":0},
+            {"id":"arc","archetype":"automatic","damage":19,"headMultiplier":1.45,"range":53,"falloff":0.72,"spread":0.005,"recoil":0.027,"interval":0.1,"reload":1.3,"magazine":28,"reserve":112,"speed":30,"radius":0,"penetration":0},
+            {"id":"slag","archetype":"projectile","damage":135,"headMultiplier":1,"range":62,"falloff":1,"spread":0.002,"recoil":0.115,"interval":0.8,"reload":1.65,"magazine":4,"reserve":16,"speed":24,"radius":4.25,"penetration":0}
+          ]
+        }
+      },
+      {
+        "id": "bots",
+        "kind": "data",
+        "data": {
+          "types": [
+            {"id":"kiln","health":100,"armour":25,"speed":6,"range":21,"cadence":9,"weapon":"arc","color":[1,0.36,0.12]},
+            {"id":"vise","health":100,"armour":25,"speed":5.76,"range":38,"cadence":40,"weapon":"rivet","color":[0.18,0.94,0.94]},
+            {"id":"flux","health":100,"armour":25,"speed":6,"range":29,"cadence":54,"weapon":"slag","color":[0.94,0.43,0.92]}
+          ]
+        }
+      },
+      {"id":"waves","kind":"data","data":{"rosters":[["kiln","vise","flux"]]}}
+    ]
+  },
+  "launchPads": [{"position":[0,0,10],"landing":"font"},{"position":[0,0,-10],"landing":"font"}]
+}

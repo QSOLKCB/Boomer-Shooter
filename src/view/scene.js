@@ -2,10 +2,11 @@ import {Renderer,boxVertices} from '../../vendor/vanillajs/modules/render-webgl/
 import {mix,perspective,multiplyMatrices,viewMatrix,quatMultiply,rotate} from '../../vendor/vanillajs/modules/math/index.js';
 import {characterView} from '../../vendor/vanillajs/modules/character/index.js';
 import {steelworks,castingWheels} from './steelworks.js';
+import {monument,beacons} from './monument.js';
 import {machine,viewGun,place} from './models.js';
 import {bearing,shotStyles} from './feedback.js';
 
-const glow={health:[.31,1,.65],armour:[.28,.85,1],ammo:[1,.65,.19]};
+const glow={haste:[1.6,.83,.1],health:[.31,1,.65],armour:[.28,.85,1],ammo:[1,.65,.19]};
 const orange=[1,.49,.10], bright=[1,.91,.60];
 function pickupMesh(out,p,t) {
   const [x,y,z]=p.position, c=glow[p.kind];
@@ -13,7 +14,11 @@ function pickupMesh(out,p,t) {
   for(const side of [-1,1]) boxVertices([x+side*.44,y+.09,z],[.045,.055,.90],c,out);
   const height=y+.60+.085*Math.sin(t*.075+x), model=[];
   const box=(pos,size,color)=>boxVertices(pos,size,color,model);
-  if (p.kind==='health') {
+  if (p.kind==='haste') {
+    for(const sign of [-1,1]) for(let j=0;j<5;j++)
+      box([sign*j*.055,.27-j*.05,.01],[.06,.22,.14],c);
+    box([0,-.13,0],[.085,.26,.1],bright);
+  } else if (p.kind==='health') {
     box([0,0,0],[.40,.15,.14],c);box([0,0,0],[.15,.42,.14],c);
   } else if (p.kind==='armour') {
     box([0,.05,0],[.42,.25,.16],c);box([0,-.12,0],[.27,.13,.15],c);
@@ -39,8 +44,10 @@ function orientation(yaw,pitch) {
 export class Scene {
   constructor(canvas,arena) {
     this.r=new Renderer(canvas);
-    this.r.gl.clearColor(.16,.19,.19,1);
-    this.structure=this.r.mesh(steelworks(arena));
+    this.circuit=arena.jets.length>0;
+    const sky=arena.pack.manifest.id==='solar-divide'?[.94,.41,.2]:[.075,.052,.17];
+    this.r.gl.clearColor(...(this.circuit?sky:[.16,.19,.19]),1);
+    this.structure=this.r.mesh(this.circuit?monument(arena):steelworks(arena));
     this.dynamic=this.r.mesh([]); this.lines=this.r.mesh([],'lines');
     this.guns=[0,1,2].map(i=>this.r.mesh(viewGun(i)));
     const flash=[]; boxVertices([.31,-.24,-1.10],[.08,.095,.15],bright,flash);
@@ -51,16 +58,24 @@ export class Scene {
     this.effects=[]; this.reset();
     this.stats={drawCalls:0,submittedTriangles:0,buffers:this.r.meshes.size,staticTriangles:this.structure.count/3};
   }
-  reset() {this.effects.length=0;this.previous=null;this.incoming=null;this.hitKind='body';}
+  reset() {this.medal=null;this.combo=0;this.effects.length=0;this.previous=null;this.incoming=null;this.hitKind='body';}
   before(match) {this.previous=match.state;}
   feedback(match) {
     const shots=new Map();
     let confirmation=null;
     for(const e of match.events) {
+      if(e.type==='launch' && e.actor==='player') this.medal={tick:match.tick,label:'LIFTOFF'};
       if(e.type==='shot') shots.set(e.shot,e);
       if(e.type==='death') {
         this.effects.push({...e,point:[...match.actor(e.target).position]});
-        if(e.source==='player' && e.target!=='player') confirmation='frag';
+        if(e.target==='player') { this.combo=0; this.medal=null; }
+        else if(e.source==='player') {
+          confirmation='frag';
+          this.combo=this.combo && match.tick-this.lastFrag<180?this.combo+1:1;
+          this.lastFrag=match.tick;
+          const label=this.combo>1?this.combo+'× MULTI FRAG':match.units[0].flying?'AIR FRAG':'FRAG +1';
+          this.medal={tick:match.tick,label};
+        }
       } else if(e.type==='damage') {
         if(e.source==='player' && e.target!=='player' && confirmation!=='frag')
           confirmation=e.part==='head'?'head':(confirmation??'body');
@@ -89,14 +104,18 @@ export class Scene {
     let eye=position(current).map((v,i)=>v+(i===1?(current.health?player.body.eyeHeight:.48):0));
     let camera=view.orientation;
     if(mode==='menu') { eye=[12.0,5.7,16.3]; camera=orientation(.57,-.185); }
+    if(mode==='menu' && this.circuit) { eye=[-2.5,6.5,18.7]; camera=orientation(.24,-.22); }
     const forward=rotate(camera,[0,0,-1]);
     const feel=player.feel.presentation();
     r.begin(eye,camera,{fog:.014,fov:feel.fov,resolution});
-    castingWheels(world,match.arena.pack.settings.size/2,dt,true);
+    if(this.circuit) beacons(world,match.arena,dt);
+    else castingWheels(world,match.arena.pack.settings.size/2,dt,true);
     for(const bot of match.units.slice(1)) {
       const a=match.actor(bot.id); if (!a.health) continue;
       const p=position(a), motion=Math.hypot(bot.body.velocity[0],bot.body.velocity[2]);
       place(world,this.models[bot.index],p,bot.body.yaw,Math.sin(dt*.22+bot.index)*Math.min(motion/5,1)*.022);
+      if(bot.hasteUntil>tick) for(const side of [-1,1])
+        boxVertices([p[0]+side*.26,p[1]+1.45,p[2]],[.105,.22,.105],glow.haste,world);
       const b=bot.brain, until=Math.max(b.ready,b.nextShot)-tick;
       if(b.target && b.mode==='engage' && until>0 && until<=9) {
         const loadout=match.loadout(bot.id), timer=loadout.timers.find(t=>t.id===loadout.selected);
