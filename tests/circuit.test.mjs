@@ -126,3 +126,20 @@ test('Arena reloads a dry magazine and binds the exact local map and roster',asy
   maps.delete('solar');
   await assert.rejects(verify(JSON.stringify(tape),maps),/Unknown arena/);
 });
+
+test('Solar rivals leave cover long enough to contest the floor again',()=>{
+  const m=new MatchSlot(load('solar')).current;
+  let retreats=0;
+  const previous=new Map();
+  for(let i=0;i<1200;i++) {
+    m.step();
+    for(const {brain} of m.units.slice(1)) {
+      const end=brain.coverUntil;
+      if(!end || previous.get(brain)===end) continue;
+      if(previous.has(brain)) assert.ok(end-68>=previous.get(brain)+180);
+      previous.set(brain,end);
+      retreats++;
+    }
+  }
+  assert.ok(retreats>0);
+});

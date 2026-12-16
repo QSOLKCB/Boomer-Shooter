@@ -55,7 +55,10 @@ function decide(match, unit, brain, eye) {
     }
   }
   const coverWindow = (tick+brain.index*51)%210 < (brain.index===1 ? 67 : 31);
-  if (seen && tick >= brain.coverUntil && (endangered || (brain.index===1 && coverWindow)) && brain.mode !== 'cover') {
+  // Give a wounded rival three seconds to reach a supply or re-engage.
+  // Immediately renewing cover can trap two injured bots behind the same corners.
+  const nextCover=brain.coverUntil+(match.rulesVersion===3 && brain.coverUntil?180:0);
+  if (seen && tick >= nextCover && (endangered || (brain.index===1 && coverWindow)) && brain.mode !== 'cover') {
     const candidates = arena.cover.slice().sort((a,b)=>flatDistance(position,a)-flatDistance(position,b)).slice(0,12);
     for (const p of candidates) {
       match.work.coverRays++;
@@ -75,7 +78,10 @@ function decide(match, unit, brain, eye) {
     brain.mode='launch'; brain.goal=jet.position;
   }
   else if (tick < brain.coverUntil && brain.goal) brain.mode='cover';
-  else if (brain.supply && brain.supply.ready<=tick) { brain.mode='supply';brain.goal=brain.supply.position; }
+  else if (brain.supply && brain.supply.ready<=tick) {
+    if (match.rulesVersion===3 && brain.mode!=='supply') brain.routeAt=tick;
+    brain.mode='supply';brain.goal=brain.supply.position;
+  }
   else if (seen) { brain.mode='engage'; brain.goal=null; }
   else if (brain.last && tick-brain.seenAt < 110) { brain.mode='hunt'; brain.goal=brain.last; }
   else {
