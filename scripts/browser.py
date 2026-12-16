@@ -618,10 +618,77 @@ def reference(browser, url, out, exe):
         browserReplayVerified=True, offlineRematch=True))
 
 
+def circuit(browser, url, out, exe):
+    """Exercise the packaged menu, real inputs and same-runtime receipts."""
+    ctx, page, errors = page_for(browser, url, 1100, 680)
+    report = dict(environment=environment(page, browser, exe), errors=errors, arenas={})
+    for key, rivals in (("ion", 3), ("solar", 1), ("foundry", 2)):
+        if key != "ion":
+            page.locator("#map-"+key).click()
+            ready(page)
+        s = state(page)
+        assert s["mode"] == "menu" and s["tick"] == 0 and s["arena"] == key
+        assert page.locator("#map-"+key).get_attribute("aria-current") == "page"
+        capture(page, out, key+"-menu")
+        page.locator("#options").click()
+        page.locator("#rivals").select_option(str(rivals))
+        page.locator("#movement").select_option("arena")
+        page.locator("#options").click()
+        ctx.set_offline(True)
+        page.locator("#action").focus()
+        page.keyboard.press("Enter")
+        wait(page, "foundry.inspect().tick>0")
+        assert len(state(page)["actors"]) == rivals+1
+        if key == "ion":
+            page.keyboard.down("w")
+            wait(page, "foundry.inspect().flying", timeout=25000)
+            page.keyboard.up("w")
+            capture(page, out, "ion-flight")
+            wait(page, "foundry.inspect().actors.find(a=>a.id==='player').position[1]>3.49 && !foundry.inspect().flying", timeout=25000)
+            assert "HASTE" in page.locator("#velocity").text_content()
+        else:
+            page.keyboard.down("Space")
+            wait(page, "foundry.inspect().velocity[1]>0")
+            wait(page, "foundry.inspect().velocity[1]<0", timeout=25000)
+            wait(page, "foundry.inspect().velocity[1]>0", timeout=25000)
+            page.keyboard.up("Space")
+        page.mouse.move(500,300)
+        page.mouse.wheel(0,110)
+        wait(page, "foundry.inspect().aim.selected===1")
+        page.keyboard.down("Tab")
+        assert page.locator("#board tbody tr").count() == rivals+1
+        page.keyboard.up("Tab")
+        capture(page, out, key+"-play")
+        page.keyboard.press("p")
+        wait(page, "foundry.inspect().mode==='paused'")
+        tape = page.evaluate("foundry.replay()")
+        page.locator("#options").click()
+        page.locator("#replay-file").set_input_files({"name":"match.json","mimeType":"application/json","buffer":json.dumps(tape).encode()})
+        wait(page, "t=>document.getElementById('message').textContent.startsWith('Verified '+t+' ticks')", arg=tape["ticks"], timeout=30000)
+        assert state(page)["tick"] == tape["ticks"] and tape["rivals"] == rivals
+        report["arenas"][key] = dict(rivals=rivals, replayVerified=True, ticks=tape["ticks"],
+            state=tape["state"], events=tape["events"], view=state(page)["view"])
+        page.locator("#new").focus()
+        page.keyboard.press("Enter")
+        wait(page, "foundry.inspect().tick>0")
+        assert state(page)["aim"]["selected"] == 0
+        page.keyboard.press("p")
+    initial=page.evaluate("probeGPU")
+    for key in ("ion","solar","foundry")*3:
+        page.locator("#map-"+key).click()
+        assert page.evaluate("probeGPU")==initial
+        assert page.locator("#rivals").input_value()=="2" and state(page)["tick"]==0
+    report["offlineSwitches"]=11
+    report["retainedGPU"]=initial
+    assert not any(errors.values()), errors
+    dump(out/"circuit.json",report)
+    ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", default=os.environ.get("CHROMIUM"))
-    parser.add_argument("--suite", choices=["all", "interactions", "tuning", "reference", "playthrough", "hosted"], default="all")
+    parser.add_argument("--suite", choices=["all", "circuit", "interactions", "tuning", "reference", "playthrough", "hosted"], default="all")
     parser.add_argument("--url", help="Public game URL for the hosted probe")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
@@ -631,13 +698,17 @@ def main():
             parser.error("--suite hosted needs an HTTPS --url")
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=args.chromium,args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
-            hosted(browser,args.url,args.out)
+            hosted(browser,args.url.split("?")[0]+"?arena=foundry",args.out)
             browser.close()
         return
     if args.url:
         parser.error("--url is only used with --suite hosted")
     with packaged() as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        if args.suite in ("all", "circuit"):
+            circuit(browser, url, args.out, args.chromium)
+        # The historical opening-frag and replay fixtures use the Pit spawn.
+        url += "?arena=foundry"
         if args.suite in ("all", "interactions"):
             interactions(browser, url, args.out, args.chromium)
         if args.suite in ("all", "tuning"):

@@ -23,6 +23,10 @@ export function scoreTable(target,actors) {
 }
 export function updateHUD(m,locked,scene) {
   const a=m.actor('player'), f=m.units[0].feel.presentation(), timer=m.loadout('player').timers[f.selected];
+  const [vx,,vz]=m.units[0].body.velocity;
+  const haste=Math.ceil((m.units[0].hasteUntil-m.tick)/60);
+  put('velocity',a.health?Math.round(Math.hypot(vx,vz))+' m/s'+(haste>0?' · HASTE '+haste+'s':''):'');
+  put('medal',a.health && scene.medal && m.tick-scene.medal.tick<74?scene.medal.label:'');
   put('hp',Math.ceil(a.health));put('ap',Math.ceil(a.armour));put('frags',a.kills);
   put('time',clockText(m.duration-m.tick));put('weapon-name',name(f.id).toUpperCase());put('ammo',String(timer.ammo).padStart(2,'0'));put('reserve',' / '+timer.reserve);
   put('weapon-state',timer.reloadRemaining>0?'RELOADING':timer.ammo===0?'R · RELOAD':'');
@@ -47,7 +51,7 @@ export function updateHUD(m,locked,scene) {
   if(!a.health)put('notice','Recasting  /  '+Math.max(0,(m.arena.pack.settings.rules.respawnTicks-(m.tick-a.deadAt))/60).toFixed(1)+' s');
   else {
     const pickup=m.lastPlayerPickup;
-    put('notice',pickup&&m.tick-pickup.tick<55?'+'+Math.ceil(pickup.amount)+' '+pickup.kind:'');
+    put('notice',pickup&&m.tick-pickup.tick<55?pickup.kind==='haste'?'HASTE · +25% SPEED':'+'+Math.ceil(pickup.amount)+' '+pickup.kind:'');
   }
   if(!el('board').hidden) scoreTable(el('board'),m.state.actors);
 }

@@ -27,8 +27,11 @@ async function boot() {
     const {startStorm}=await import('./storm/game.js');
     startStorm();return;
   }
-  const arenaText=new TextDecoder().decode(await bytes('content/foundry.json'));
-  const {start}=await import('./game.js'); start(arenaText);
+  const requested=new URL(location.href).searchParams.get('arena');
+  const maps=new Map(await Promise.all(['ion','solar','foundry'].map(async key=>
+    [key,new TextDecoder().decode(await bytes('content/'+key+'.json'))])));
+  const {start}=await import('./game.js');
+  start(maps,maps.has(requested)?requested:'ion');
 }
 boot().catch(error=>{
   document.body.dataset.mode='error';
