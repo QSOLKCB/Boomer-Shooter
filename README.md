@@ -1,20 +1,38 @@
-# BOOMER-SHOOTER — THE FOUNDRY PIT
+# BOOMER-SHOOTER — ARENA CIRCUIT
 
-**ONE OPERATOR. THREE RIVAL MACHINES. ONE ARENA.**
+**ONE OPERATOR. THREE ARENAS. UP TO THREE RIVALS.**
 
 An original, fast, offline-first industrial arena FPS built with [QSOLKCB/VANILLAJS v3.2.0](https://github.com/QSOLKCB/VANILLAJS/releases/tag/v3.2.0). Play against **Kiln**, **Vise** and **Flux** in a real free-for-all: the machines hunt, fight and eliminate *one another*, not just you.
 
 [**Play the game**](https://qsolkcb.github.io/Boomer-Shooter/) · [Release notes — proposed v0.1.0](RELEASE_NOTES_v0.1.0.md) · [Development roadmap](ROADMAP.md) · [Verification evidence](evidence/bs-002/README.md)
 
-![The Foundry Pit — original in-game Chromium screenshot of the operator aiming down the casting aisle](evidence/bs-002/rivet-sights.jpg)
+![Ion Cathedral with its central skybridge, launch pad and elevated Haste pickup](evidence/arena-circuit/ion-menu.jpg)
 
-> **Implementation:** BS-001 and BS-002 are merged. **Release status:** v0.1.0 is proposed, not yet tagged. The game is publicly playable on GitHub Pages; owner acceptance and native GPU profiling remain separate checks.
+## Arena Circuit
+
+Choose a map on the title screen. After loading, you can switch between the three deathmatch maps offline. Selecting another map during a pause ends the current match. Save the replay first if you want to keep it.
+
+| Arena | Route to try |
+| --- | --- |
+| **Ion Cathedral** | Run straight ahead onto the cyan arrows. Coast to the skybridge and grab the gold Haste pickup. The opposite pad feeds the same bridge. |
+| **Solar Divide** | Take the stairs or a diagonal launch to either side rail. Drop below the deck to break line of sight. |
+| **The Foundry Pit** | Fight for armour on the casting floor and west gantry. The original Arcade preset remains the default here. |
+
+**Arena movement** starts at 12 m/s at full run. Hold Space to chain jumps. Turn as you strafe in midair to carry speed through a corner. The horizontal speed limit is 18 m/s. Haste boosts running and sprinting speed by 25% for 12 seconds, expires on respawn and returns to its pedestal after 30 seconds. Rivals use the same pads and can claim it first.
+
+Use **Options → Rivals** for a duel against Kiln, a three-way match with Kiln and Vise, or the full field including Flux. Open **Storm Protocol** separately for the boss encounter.
+
+![Solar Divide during play](evidence/arena-circuit/solar-play.jpg)
+
+[Browser captures, match results and verification limits](evidence/arena-circuit/README.md)
+
+> Arena Circuit is a BS-003 review build. GitHub Pages follows the deployed main branch. For this build, run the checkout locally using the instructions below.
 
 ## Play now
 
 **Browser:** [qsolkcb.github.io/Boomer-Shooter/](https://qsolkcb.github.io/Boomer-Shooter/)
 
-Select **Enter the pit** to request mouse capture in the same click that starts the match. The arena, bots and clock remain frozen while capture is pending; the entry click cannot accidentally fire a shot. If your browser declines pointer lock, try the arena again or choose **Play without capture** for drag/arrow-key aiming. Keyboard activation of the entry button works without mouse capture.
+Select **Enter arena** or **Enter the pit** to request mouse capture in the same click that starts the match. The arena, bots and clock remain frozen while capture is pending; the entry click cannot accidentally fire a shot. If your browser declines pointer lock, try the arena again or choose **Play without capture** for drag/arrow-key aiming. Keyboard activation of the entry button works without mouse capture.
 
 The default match is **one human versus three CPU rivals**, first to **10 frags** or the highest score after **five minutes**. Every combatant can win. Self-eliminations give no frag; ties use fewer deaths and then a stable ID.
 
@@ -24,7 +42,7 @@ The default match is **one human versus three CPU rivals**, first to **10 frags*
 | **Vise** | Uses cover and precise sightlines | **Rivet Rifle** — precision hitscan |
 | **Flux** | Mobile patrol and area pressure | **Slag Launcher** — travelling explosive shot |
 
-The arena has a central casting floor, cover, a west gantry and contested health, armour and ammunition supplies. The Slag Launcher can inflict self-damage. A frag feed, live scoreboard, incoming-damage indicator and match results show the consequences of actual combat events.
+The Foundry Pit has a central casting floor, cover, a west gantry and contested health, armour and ammunition supplies. The Slag Launcher can inflict self-damage. A frag feed, live scoreboard, incoming-damage indicator and match results show the consequences of actual combat events.
 
 ## Controls
 
@@ -34,14 +52,14 @@ The arena has a central casting floor, cover, a west gantry and contested health
 | **Mouse** or **arrow keys** | Look; drag to look in uncaptured mode |
 | **Left click** / **F** | Fire (tap rifle/launcher; hold repeater) |
 | **Right click** / **Q** | Hold sights for narrower FOV and finer aim |
-| **Space** | Jump; Arcade mode supports a short pre-landing jump buffer |
-| **R** | Reload |
-| **1 / 2 / 3** | Rivet Rifle / Arc Repeater / Slag Launcher |
+| **Space** | Jump. Hold for auto-hop in Arena. Arcade buffers a single press. |
+| **R** | Reload. Arena also reloads a dry magazine when reserve ammo is available. |
+| **1 / 2 / 3** or **wheel** | Rivet Rifle / Arc Repeater / Slag Launcher |
 | **Tab** | Hold live scoreboard |
 | **P / Escape** | Pause; Escape releases mouse capture |
 | **Rematch** | Begin a fresh match |
 
-**Options** offers **Arcade or Classic** movement, **Easy/Normal/Hard** CPU opponents, mouse sensitivity/invert Y, native or 70% render scale, adjustable frag and time limits and opt-in procedural audio. The sound starts muted. Health pads recharge after **9 seconds** and ammo after **6 seconds** of simulation time. Pads do not refill ammunition that is already full.
+**Options** offers **Arena, Arcade or Classic** movement, **Easy/Normal/Hard** CPU opponents, mouse sensitivity/invert Y, native or 70% render scale, adjustable frag and time limits and opt-in procedural audio. The sound starts muted. Health pads recharge after **9 seconds** and ammo after **6 seconds** of simulation time. Pads do not refill ammunition that is already full.
 
 ## Run locally — no npm installation
 
@@ -67,7 +85,7 @@ The engine provides the character controller, fixed time, input, collision, proj
 
 The only approved consumer derivative is the documented **Combat3D armour pickup** extension. See [engine integration](docs/ENGINE_INTEGRATION.md) and the [per-file vendoring manifest](vendor/vanillajs/manifest.json). Do not silently upgrade to VANILLAJS `main` or treat demo code as a public API.
 
-Gameplay advances at **60 authoritative simulation ticks per second** with a five-step catch-up cap. Render frames, visual effects and audio do not define combat outcomes. The recorded replay format binds the accepted commands, seed, movement and difficulty rules to the match state. **BS-002 replays can read BS-001 tapes.** Same-runtime verification is supported; the archived Node and Chromium Float64 hashes are **not** cross-runtime identical.
+Gameplay advances at **60 authoritative simulation ticks per second** with a five-step catch-up cap. Render frames, visual effects and audio do not define combat outcomes. The recorded replay format binds the accepted commands, seed, movement and difficulty rules to the match state. Format 3 records roster size and covers launches and Haste. The verifier selects local maps by SHA-256 and retains version 1 and 2 support. Same-runtime verification is supported; the archived Node and Chromium Float64 hashes are **not** cross-runtime identical.
 
 From pause or results, choose **Save command replay**. To verify it, use **Options → Verify saved replay** in the **same browser environment** that produced the tape.
 
@@ -77,6 +95,8 @@ Node is used for developer verification, **not** as a browser runtime dependency
 
 ```sh
 node --test tests/*.test.mjs
+bun test --timeout 120000 tests/circuit.test.mjs
+node scripts/circuit-matches.mjs
 node scripts/verify-replay.mjs evidence/bs-001/node-reference-replay.json
 (cd evidence/bs-002 && sha256sum -c SHA256SUMS)
 ```
@@ -91,7 +111,8 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/foundry-site
 For **actual Chromium interaction and replay evidence**, install Python Playwright separately (testing only), provide a Chromium binary and run:
 
 ```sh
-python3 scripts/browser.py --chromium /path/to/chromium --suite all --out /tmp/foundry-evidence
+python3 scripts/browser.py --chromium /path/to/chromium --suite circuit --out /tmp/circuit-evidence
+python3 scripts/browser.py --chromium /path/to/chromium --suite interactions --out /tmp/foundry-evidence
 ```
 
 The [Pages workflow](.github/workflows/pages.yml) runs the consumer tests and packages the complete static runtime. Deployment is restricted to reviewed `main`; the merge of BS-002 has a [successful Pages workflow](https://github.com/QSOLKCB/Boomer-Shooter/actions/runs/45036209648).
@@ -126,7 +147,7 @@ After victory or defeat, choose **Watch replay** for an immediate re-run of the 
 
 | Document | Purpose |
 | --- | --- |
-| [Roadmap](ROADMAP.md) | BS-000 through BS-006, with BS-003 arena expansion next |
+| [Roadmap](ROADMAP.md) | BS-000 through BS-006, including the BS-003 arena expansion candidate |
 | [AGENTS.md](AGENTS.md) | Repo policy, pinned APIs and review gates |
 | [Game design](docs/GAME_DESIGN.md) | Arena, weapons, bot personalities, match rules |
 | [BS-002 engineering notes](docs/BS_002.md) | Arcade handling, capture gate, impacts, bot skill, supply tuning |

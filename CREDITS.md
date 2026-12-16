@@ -1,9 +1,10 @@
-# The Foundry Pit credits
+# Boomer-Shooter credits
 
 QSOL-IMC • BS-001. The project distributes its first-party game under Apache-2.0.
 
 | Source | Authorship and method | Rights |
 | --- | --- | --- |
+| `content/ion.json`, `content/solar.json`, `src/view/monument.js` | Original arena designs, architecture, sky, pads and animated markers built in this repository | Repository LICENSE |
 | `content/foundry.json` | Original QSOL-IMC arena layout, tuning, machine identities and supply placements authored for this project | Repository LICENSE |
 | `src/view/steelworks.js` | Original stencil lettering, casting wheels, furnace banks, grilles, stairs, floor inlays and crane skyline built from procedural geometry | Repository LICENSE |
 | `src/view/models.js`, `src/view/scene.js` | Original machine silhouettes, weapon models, pickup shapes and event-driven effects authored in source | Repository LICENSE |
@@ -16,3 +17,7 @@ QSOL-IMC • BS-001. The project distributes its first-party game under Apache-2
 | `src/engine/combat3d.js` | Generated from the pinned Combat3D source plus the isolated consumer armour adapter | Upstream Apache-2.0 and NOTICE apply. See the manifest and integration recipe |
 
 The screenshots in the evidence directory were captured from the packaged game in Chromium. The game generates the displayed art and sound locally.
+
+## Arena Circuit references
+
+OpenArena and Quake III Arena informed the emphasis on air control and contested pickups. [qengine](https://github.com/klaussilveira/qengine) informed the retro visual direction and [Cubyz](https://github.com/PixelGuys/Cubyz) the stepped silhouettes. [GDevelop](https://github.com/4ian/GDevelop) and [GameDev-Resources](https://github.com/Kavex/GameDev-Resources) were reviewed for event-driven design and art resources. All new geometry, sound cues, game logic and map layouts were authored here. No code or assets from those projects are bundled.
