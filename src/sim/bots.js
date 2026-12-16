@@ -67,7 +67,9 @@ function decide(match, unit, brain, eye) {
   // Commit to nearby pads for a short run, even with a visible opponent.
   // A ground-grid route ends at the trigger. The arc is shared with the player.
   const jet=arena.jets.find(j=>flatDistance(position,j.position)<9 &&
-    (!seen || (tick+brain.index*90)%420<92 || seen.position[1]>2));
+    (seen?.position[1]>2 || (unit.hasteUntil<=tick &&
+      match.pickups.some(p=>p.position===j.landing && p.ready<=tick) &&
+      (!seen || (tick+brain.index*90)%420<92))));
   if (!unit.flying && position[1]<.1 && !endangered && jet) {
     if (brain.mode!=='launch') brain.routeAt=tick;
     brain.mode='launch'; brain.goal=jet.position;

@@ -102,6 +102,9 @@ export function monument(arena) {
     // Luminous horizon, fading to the local sky colour above the spires.
     panel(-half-44,6,half+44,60,-44,sun?[1.9,1.12,.35]:[.86,.34,1.3],sun?[.94,.41,.2]:[.075,.052,.17]);
   }
+  const edge=half+44;
+  face(out,[-edge,60,-edge],[edge,60,-edge],[edge,60,edge],[-edge,60,edge],
+    sun?[.94,.41,.2]:[.075,.052,.17]);
   // A striped disc above the north gate gives a bearing from either lane.
   const disc=sun?[2.6,1.85,.73]:[1.28,1.9,2.4];
   for(let i=-10;i<10;i++) {
