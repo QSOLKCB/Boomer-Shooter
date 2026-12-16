@@ -53,7 +53,10 @@ export function controls(canvas,enabled,mouseEnabled,onLock,unlock,onError) {
         (reload?FLAG.reload:0)|(actions.value('sprint')?FLAG.sprint:0)|(cancel?FLAG.cancel:0)|
         (rightHeld||actions.value('focus')?FLAG.focus:0);
       cancel=false;
-      let slot=wheel?(selected+wheel+3)%3:-1; wheel=0;
+      // Storm has no selectable loadout. Drain the wheel even when switching is disabled.
+      let slot=-1;
+      if(wheel && Number.isInteger(selected) && selected>=0 && selected<3) slot=(selected+wheel+3)%3;
+      wheel=0;
       for(let i=0;i<3;i++) if(actions.consume('slot'+(i+1))) slot=i;
       return [actions.axis('left','right'),actions.axis('forward','backward'),
         angle(m.yaw*sensitivity+actions.axis('yawRight','yawLeft')*.028),
